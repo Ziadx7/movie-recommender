@@ -1,0 +1,82 @@
+#################### BASIC version ####################
+
+Query: Avatar -> Title mode: movies similar to 'Avatar'
+  1. Apollo 18 (2011) score=0.193  shared: moon, mission
+  2. The American (2010) score=0.171  shared: dispatched, orders
+  3. Tears of the Sun (2003) score=0.123  shared: dispatched, orders, following, mission
+
+Query: The Dark Knight Rises -> Title mode: movies similar to 'The Dark Knight Rises'
+  1. The Dark Knight (2008) score=0.302  shared: batman, dent, gotham, attorney, harvey
+  2. Batman Forever (1995) score=0.299  shared: batman, dent, gotham, attorney, harvey
+  3. Batman Returns (1992) score=0.288  shared: batman, gotham, selina, kyle, mysterious
+
+Query: Toy Story -> Title mode: movies similar to 'Toy Story'
+  1. Toy Story 3 (2010) score=0.514  shared: andy, buzz, woody, toys
+  2. Toy Story 2 (1999) score=0.442  shared: woody, andy, buzz, toys, lightyear
+  3. The 40 Year Old Virgin (2005) score=0.291  shared: andy, owner
+
+Query: Titanic -> Title mode: movies similar to 'Titanic'
+  1. Raise the Titanic (1980) score=0.151  shared: titanic, ship
+  2. Ghost Ship (2002) score=0.115  shared: ship
+  3. Event Horizon (1997) score=0.106  shared: ship, lewis, voyage, year, years
+
+Query: avatr -> Title mode: movies similar to 'Avatar'
+  1. Apollo 18 (2011) score=0.193  shared: moon, mission
+  2. The American (2010) score=0.171  shared: dispatched, orders
+  3. Tears of the Sun (2003) score=0.123  shared: dispatched, orders, following, mission
+
+Query: a detective investigates a murder in a small town -> Text mode: movies matching your description
+  1. Inherent Vice (2014) score=0.279  shared: investigates, detective
+  2. Twixt (2011) score=0.232  shared: murder, town, small
+  3. Did You Hear About the Morgans? (2009) score=0.224  shared: murder, small, town
+
+Query: space adventure with aliens -> Text mode: movies matching your description
+  1. Meet Dave (2008) score=0.316  shared: aliens
+  2. Space Pirate Captain Harlock (2013) score=0.262  shared: space
+  3. Aliens in the Attic (2009) score=0.245  shared: aliens
+
+Query: funny family movie with talking animals -> Text mode: movies matching your description
+  1. Disaster Movie (2008) score=0.218  shared: movie
+  2. Roar (1981) score=0.204  shared: animals, family
+  3. Animals United (2010) score=0.173  shared: animals
+#################### IMPROVED version ####################
+
+Query: Avatar -> Title mode: movies similar to 'Avatar'
+  1. Moonraker (1979) score=0.31  shared: space, marine, fiction, science, adventure
+  2. Mission to Mars (2000) score=0.307  shared: space, alien, fiction, science, travel
+  3. Aliens (1986) score=0.302  shared: space, alien, colony, marine, planet
+
+Query: The Dark Knight Rises -> Title mode: movies similar to 'The Dark Knight Rises'
+  1. The Dark Knight (2008) score=0.453  shared: batman, gotham, attorney, crime, dent
+  2. Batman Returns (1992) score=0.398  shared: batman, gotham, catwoman, city, selina
+  3. Batman (1989) score=0.338  shared: gotham, city, crime, knight, comics
+
+Query: Toy Story -> Title mode: movies similar to 'Toy Story'
+  1. Toy Story 3 (2010) score=0.515  shared: toy, andy, buzz, woody, toys
+  2. Toy Story 2 (1999) score=0.474  shared: toy, woody, andy, buzz, toys
+  3. Small Soldiers (1998) score=0.258  shared: toy, toys, comes, comedy, life
+
+Query: Titanic -> Title mode: movies similar to 'Titanic'
+  1. Raise the Titanic (1980) score=0.234  shared: titanic, ship, thriller, drama
+  2. Poseidon (2006) score=0.151  shared: ship, passengers, shipwreck, ocean, thriller
+  3. Captain Phillips (2013) score=0.145  shared: ship, thriller, story, years, drama
+
+Query: avatr -> Title mode: movies similar to 'Avatar'
+  1. Moonraker (1979) score=0.31  shared: space, marine, fiction, science, adventure
+  2. Mission to Mars (2000) score=0.307  shared: space, alien, fiction, science, travel
+  3. Aliens (1986) score=0.302  shared: space, alien, colony, marine, planet
+
+Query: a detective investigates a murder in a small town -> Text mode: movies matching your description
+  1. The Trouble with Harry (1955) score=0.307  shared: town, small, murder
+  2. Nancy Drew (2007) score=0.237  shared: small, town, murder, detective
+  3. Appaloosa (2008) score=0.207  shared: small, town
+
+Query: space adventure with aliens -> Text mode: movies matching your description
+  1. Meet Dave (2008) score=0.378  shared: aliens, space, adventure
+  2. Aliens in the Attic (2009) score=0.368  shared: aliens, adventure
+  3. Moonraker (1979) score=0.341  shared: space, adventure
+
+Query: funny family movie with talking animals -> Text mode: movies matching your description
+  1. Doctor Dolittle (1998) score=0.327  shared: animals, talking, family
+  2. Alvin and the Chipmunks (2007) score=0.215  shared: talking, animals, family
+  3. The Jungle Book (2016) score=0.214  shared: talking, animals, family

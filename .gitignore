@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.DS_Store
+# large datasets are downloaded by the user, not stored in git
+data/movies_metadata.csv
+data/keywords.csv
+data/credits.csv
