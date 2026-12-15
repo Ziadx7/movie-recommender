@@ -13,8 +13,7 @@ so that every improvement can be measured on its own.
 """
 
 import difflib
-import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
@@ -76,7 +75,9 @@ ABLATION = [_A0, _A1, _A2, _A3, _A4, _A5, _A6]
 # ---------------------------------------------------------------
 @lru_cache(maxsize=200_000)
 def stem_word(w):
-    """A very small suffix stripper (no extra library needed)."""
+    """A very small suffix stripper (no extra library needed).
+    The old "-ly" rule was removed: it turned "family" into "fami" while "families"
+    became "family", so the two never matched (and "Family" is a genre)."""
     if len(w) > 4 and w.endswith("ies"):
         return w[:-3] + "y"
     if len(w) > 5 and w.endswith("sses"):
@@ -91,8 +92,6 @@ def stem_word(w):
         w = w[:-2]
         if len(w) > 2 and w[-1] == w[-2] and w[-1] not in "lsz":
             w = w[:-1]
-    elif len(w) > 4 and w.endswith("ly"):
-        w = w[:-2]
     return w
 
 
@@ -150,18 +149,19 @@ class MovieRecommender:
         # stem -> most frequent real word (so shared keywords are readable)
         self.surface = {}
         if self.cfg.stem:
-            counts = {}
+            counts = defaultdict(Counter)
             for t in " ".join(self.df["text"]).split():
                 if len(t) > 1 and t not in ENGLISH_STOP_WORDS:
-                    counts.setdefault(stem_word(t), Counter())[t] += 1
+                    counts[stem_word(t)][t] += 1
             self.surface = {s: c.most_common(1)[0][0] for s, c in counts.items()}
 
         # ---- LSA: a short dense vector that can link "spaceship" and "starship"
         self.lsa = None
         if self.cfg.lsa_dim > 0:
             dim = min(self.cfg.lsa_dim, self.matrix.shape[1] - 1, self.matrix.shape[0] - 1)
-            self.svd = TruncatedSVD(n_components=dim, random_state=42)
-            self.lsa = normalize(self.svd.fit_transform(self.matrix)).astype(np.float32)
+            if dim >= 2:
+                self.svd = TruncatedSVD(n_components=dim, random_state=42)
+                self.lsa = normalize(self.svd.fit_transform(self.matrix)).astype(np.float32)
 
         # ---- quality score 0..1 (IMDB "weighted rating", turned into a percentile)
         self.quality = self._quality_scores()
@@ -170,8 +170,13 @@ class MovieRecommender:
         self.title_to_index = {}
         for i, t in enumerate(self.df["title"]):
             self.title_to_index.setdefault(t.lower(), i)     # first one wins for duplicate titles
-        self._titles_lower = list(self.title_to_index.keys())
+        # titles grouped by length: fuzzy matching only looks at similar lengths
+        self._titles_by_len = defaultdict(list)
+        for t in self.title_to_index:
+            self._titles_by_len[len(t)].append(t)
         self._genre_sets = [set(g) for g in self.df["genres_list"]]
+        self._genre_masks = {}                               # genre -> bool array (built on demand)
+        self._years = self.df["year"].fillna(0).values
 
     # ---------- quality ----------
     def _quality_scores(self):
@@ -192,9 +197,15 @@ class MovieRecommender:
             return self.title_to_index[q]
         if len(q) > 60:                                                # too long to be a title
             return None
-        candidates = [t for t in self._titles_lower if abs(len(t) - len(q)) <= 4]
+        candidates = [t for n in range(len(q) - 4, len(q) + 5)
+                      for t in self._titles_by_len.get(n, ())]
         close = difflib.get_close_matches(q, candidates, n=1, cutoff=0.75)
         return self.title_to_index[close[0]] if close else None        # similar spelling
+
+    def _genre_mask(self, genre):
+        if genre not in self._genre_masks:
+            self._genre_masks[genre] = np.array([genre in g for g in self._genre_sets])
+        return self._genre_masks[genre]
 
     # ---------- shared keywords ----------
     def _show(self, feature):
@@ -225,7 +236,9 @@ class MovieRecommender:
         return sim
 
     def rank(self, query_vec, query_lsa=None, k=3, exclude=None, mask=None):
-        """Return [(row, similarity), ...] with the k best movies."""
+        """Return [(row, similarity), ...] with the k best movies.
+        With quality re-ranking / MMR the ORDER follows the re-ranked value, but the number
+        returned is still the plain similarity, so it may not decrease down the list."""
         sim = self._similarity(query_vec, query_lsa)
         if exclude is not None:
             sim[exclude] = -1
@@ -293,9 +306,9 @@ class MovieRecommender:
 
         mask = np.ones(len(self.df), dtype=bool)
         if genre:
-            mask &= np.array([genre in g for g in self._genre_sets])
+            mask &= self._genre_mask(genre)
         if min_year:
-            mask &= (self.df["year"].fillna(0) >= min_year).values
+            mask &= self._years >= min_year
 
         found = self.rank(query_vec, query_lsa, k=top_k, exclude=row, mask=mask)
         results = []
